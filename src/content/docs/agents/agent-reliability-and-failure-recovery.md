@@ -2,7 +2,7 @@
 title: Agent Reliability and Failure Recovery
 description: Where an agent system can fail, how to classify failures, and the mechanisms that recover from them, including retries with backoff, timeouts, checkpoints, idempotency keys, fallbacks and execution limits.
 date: 2026-11-17T06:30:00Z
-related: [agents/tool-calling, agents/agent-workflows-and-multi-agent-systems, agents/human-in-the-loop]
+related: [agents/tool-calling, agents/agent-workflows-and-multi-agent-systems, agents/agent-evaluation]
 ---
 
 So far, we have learned how to build AI agents, connect [tools](/agents/tool-calling/), manage workflows, and coordinate [multiple agents](/agents/agent-workflows-and-multi-agent-systems/).
