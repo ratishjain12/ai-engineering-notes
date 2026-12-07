@@ -38,7 +38,7 @@ Examples:
 2. **LLM-as-a-judge**: an LLM scores, classifies, or compares another LLM's output against criteria
 3. **Statistical/NLP metrics**: BLEU, ROUGE, BERTScore, embedding similarity (generally weaker for open-ended LLM tasks)
 
-**Key principle:** choose the weakest evaluator that can reliably answer your question. If a tool was supposed to create a database record, check the record directly — do not ask an LLM judge whether it "probably" happened.
+**Key principle:** choose the simplest evaluator that can reliably answer your question. If a tool was supposed to create a database record, check the record directly — do not ask an LLM judge whether it "probably" happened.
 
 ## 3. Scope: black-box vs white-box
 
@@ -120,7 +120,7 @@ Use G-Eval for custom, subjective dimensions like correctness, helpfulness, tone
 
 #### DAG — structured decision trees with hard gates
 
-DAG (Deep Acyclic Graph) turns evaluation into a decision tree. Each node is an LLM judgement; each edge is a decision. The final score is hard-coded per path.
+DAG (Directed Acyclic Graph) turns evaluation into a decision tree. Each node is an LLM judgement; each edge is a decision. The final score is hard-coded per path.
 
 ```text
 Extract headings
@@ -169,15 +169,15 @@ Frameworks like DeepEval implement QAG internally in their RAG metrics, so you u
 
 ## 7. RAG metrics
 
-RAG metrics evaluate either the generator (answer quality, grounding) or the retriever (context quality). They were originally designed to be reference-less, making them usable in production.
+RAG metrics evaluate either the generator (answer quality, grounding) or the retriever (context quality). Faithfulness, answer relevancy, and contextual relevancy are reference-less, so they can run on production traffic; contextual precision and recall need an `expected_output` from a golden.
 
 | Metric | Scope | What it evaluates | Required field |
 |--------|-------|-------------------|----------------|
-| Faithfulness | Generator | Output factually aligns with retrieval context (no hallucinations) | `retrieval_context` |
+| Faithfulness | Generator | Output factually aligns with retrieval context (no hallucinations) | `actual_output`, `retrieval_context` |
 | Answer Relevancy | Generator | Output is concise and directly addresses the input | `input`, `actual_output` |
-| Contextual Precision | Retriever | Relevant nodes ranked higher than irrelevant ones | `expected_output`, `retrieval_context` |
+| Contextual Precision | Retriever | Relevant nodes ranked higher than irrelevant ones | `input`, `expected_output`, `retrieval_context` |
 | Contextual Recall | Retriever | Retrieval context contains all facts needed for expected output | `expected_output`, `retrieval_context` |
-| Contextual Relevancy | Retriever | Proportion of retrieved sentences relevant to the input | `retrieval_context` |
+| Contextual Relevancy | Retriever | Proportion of retrieved sentences relevant to the input | `input`, `retrieval_context` |
 
 **Faithfulness via QAG:**
 
@@ -190,7 +190,7 @@ def faithfulness(output, retrieval_context):
     for claim in claims:
         # LLM answers yes/no/idk: does claim agree with context?
         verdict = judge_claim(claim, retrieval_context)
-        if verdict == "yes":
+        if verdict != "no":  # only contradictions count against the score
             truthful += 1
     return truthful / len(claims)
 ```
@@ -212,12 +212,14 @@ Agent metrics evaluate end-to-end task completion and component-level tool behav
 
 ```python
 def tool_correctness(actual_tools, expected_tools):
-    return set(actual_tools) == set(expected_tools)
+    # Order-sensitive; extra or repeated calls lower the score
+    matched = sum(a == e for a, e in zip(actual_tools, expected_tools))
+    return matched / max(len(actual_tools), len(expected_tools), 1)
 ```
 
 ## 9. Multi-turn metrics
 
-Multi-turn metrics incorporate conversation history. They evaluate sub-categories within conversations (RAG, agents) across turns.
+Multi-turn metrics incorporate conversation history. The ones below evaluate RAG quality across turns.
 
 | Metric | Scope | What it evaluates |
 |--------|-------|-------------------|
@@ -291,7 +293,7 @@ def test_refund_answer():
     assert metric.score >= 0.7, f"Correctness {metric.score} below threshold"
 ```
 
-Run in pytest/CI. Block deployment if task completion falls below threshold.
+Run in pytest/CI. Block deployment if the correctness score falls below threshold.
 
 ### Component-level evaluation on traces
 
@@ -317,7 +319,4 @@ Run referenceless metrics on sampled production traces. Track answer relevancy, 
 * **Do not treat benchmark scores as production guarantees.** A benchmark measures its own tasks, not your users' tasks.
 * **Do not use more than 5 metrics.** Pick the few that actually matter for your use case and architecture.
 
-## Related
 
-* [Day 16 · Agent Evaluation](/agents/agent-evaluation/) — evaluating agent task completion, tool selection, and trajectories
-* [Day 15 · Agent Reliability and Failure Recovery](/agents/agent-reliability-and-failure-recovery/) — retries, timeouts, checkpoints, idempotency
