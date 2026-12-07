@@ -174,7 +174,7 @@ RAG metrics evaluate either the generator (answer quality, grounding) or the ret
 | Metric | Scope | What it evaluates | Required field |
 |--------|-------|-------------------|----------------|
 | Faithfulness | Generator | Output factually aligns with retrieval context (no hallucinations) | `retrieval_context` |
-| Answer Relevancy | Generator | Output is concise and directly addresses the input | `retrieval_context` |
+| Answer Relevancy | Generator | Output is concise and directly addresses the input | `input`, `actual_output` |
 | Contextual Precision | Retriever | Relevant nodes ranked higher than irrelevant ones | `expected_output`, `retrieval_context` |
 | Contextual Recall | Retriever | Retrieval context contains all facts needed for expected output | `expected_output`, `retrieval_context` |
 | Contextual Relevancy | Retriever | Proportion of retrieved sentences relevant to the input | `retrieval_context` |
@@ -184,11 +184,13 @@ RAG metrics evaluate either the generator (answer quality, grounding) or the ret
 ```python
 def faithfulness(output, retrieval_context):
     claims = extract_claims(output)  # LLM extracts claims
+    if not claims:
+        return None  # unscorable: nothing to verify
     truthful = 0
     for claim in claims:
         # LLM answers yes/no/idk: does claim agree with context?
         verdict = judge_claim(claim, retrieval_context)
-        if verdict in ("yes", "idk"):
+        if verdict == "yes":
             truthful += 1
     return truthful / len(claims)
 ```
@@ -210,11 +212,7 @@ Agent metrics evaluate end-to-end task completion and component-level tool behav
 
 ```python
 def tool_correctness(actual_tools, expected_tools):
-    correct = 0
-    for tool in actual_tools:
-        if tool in expected_tools:
-            correct += 1
-    return correct / len(expected_tools) if expected_tools else 0
+    return set(actual_tools) == set(expected_tools)
 ```
 
 ## 9. Multi-turn metrics
@@ -286,7 +284,7 @@ Make evaluation behave like a test assertion:
 def test_refund_answer():
     test_case = {
         "input": "What if these shoes don't fit?",
-        "actual_output": "We offer a 30-day full refund at no extra cost.",
+        "actual_output": refund_agent("What if these shoes don't fit?"),
         "expected_output": "You're eligible for a 30 day refund at no extra cost.",
     }
     metric = correctness_metric(test_case)
