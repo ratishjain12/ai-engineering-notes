@@ -2,7 +2,7 @@
 title: LLM Evaluation
 description: How to evaluate LLM-powered systems end to end, covering goldens, test cases, traces, scoring methods (G-Eval, DAG, QAG), RAG and agent metrics, and when to use each.
 date: 2026-12-07T06:30:00Z
-related: [agents/agent-evaluation, agents/rag, agents/agent-loop, agents/agent-reliability-and-failure-recovery]
+related: [agents/agent-evaluation, agents/agent-loop, agents/agent-reliability-and-failure-recovery]
 ---
 
 Evaluating an LLM application is not the same as evaluating a model. A model produces text; a system built around it — with prompts, retrieval, tools, memory, and orchestration — can produce a confident answer while still failing the user's task.
@@ -322,5 +322,4 @@ Run referenceless metrics on sampled production traces. Track answer relevancy, 
 ## Related
 
 * [Day 16 · Agent Evaluation](/agents/agent-evaluation/) — evaluating agent task completion, tool selection, and trajectories
-* [Day 17 · Retrieval-Augmented Generation](/agents/rag/) — grounding LLMs in external data
 * [Day 15 · Agent Reliability and Failure Recovery](/agents/agent-reliability-and-failure-recovery/) — retries, timeouts, checkpoints, idempotency
