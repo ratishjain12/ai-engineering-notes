@@ -190,7 +190,7 @@ def faithfulness(output, retrieval_context):
     for claim in claims:
         # LLM answers yes/no/idk: does claim agree with context?
         verdict = judge_claim(claim, retrieval_context)
-        if verdict != "no":  # only contradictions count against the score
+        if verdict == "yes":
             truthful += 1
     return truthful / len(claims)
 ```
@@ -283,6 +283,11 @@ For safety, compliance, and healthcare, false positives are usually worse. For s
 Make evaluation behave like a test assertion:
 
 ```python
+from pathlib import Path
+
+from evals.metrics import correctness_metric  # score 0-1 vs expected output
+from app.agent import refund_agent
+
 def test_refund_answer():
     test_case = {
         "input": "What if these shoes don't fit?",
@@ -293,7 +298,7 @@ def test_refund_answer():
     assert metric.score >= 0.7, f"Correctness {metric.score} below threshold"
 ```
 
-Run in pytest/CI. Block deployment if the correctness score falls below threshold.
+Run in pytest/CI. Block deployment if the correctness score falls below threshold. See [CI setup](/agents/ci-setup) for how to wire this into your deployment pipeline.
 
 ### Component-level evaluation on traces
 
