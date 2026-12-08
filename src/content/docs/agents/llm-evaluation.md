@@ -298,7 +298,7 @@ def test_refund_answer():
     assert metric.score >= 0.7, f"Correctness {metric.score} below threshold"
 ```
 
-Run in pytest/CI. Block deployment if the correctness score falls below threshold. See [CI setup](/agents/ci-setup) for how to wire this into your deployment pipeline.
+Run in pytest/CI. Block deployment if the correctness score falls below threshold.
 
 ### Component-level evaluation on traces
 
