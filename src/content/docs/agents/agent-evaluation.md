@@ -2,7 +2,7 @@
 title: Agent Evaluation
 description: How to tell whether an agent works, by evaluating both the result and the process, covering tool selection and arguments, task completion, trajectories, LLM judges, eval datasets, offline and online evaluation, and regression testing.
 date: 2026-11-30T06:30:00Z
-related: [agents/agent-reliability-and-failure-recovery, agents/tool-calling, agents/agent-loop]
+related: [agents/agent-reliability-and-failure-recovery, agents/tool-calling, agents/agent-loop, agents/llm-evaluation]
 ---
 
 Agent evaluation is the process of measuring whether an AI agent completes a task correctly, follows the expected process, uses tools properly, and behaves reliably across different situations.
