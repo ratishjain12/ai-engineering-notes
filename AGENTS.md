@@ -10,7 +10,7 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 
 ## Workflow
 
-- `main` is protected by a ruleset: changes go through a PR, merged by **squash** only, with the `Workers Builds: learn-ai-daily` check passing. Never push to `main` and never merge with `--admin`.
+- `main` is protected by a ruleset: changes go through a PR, merged by **squash** only, with the `build` check (`.github/workflows/build.yml`) passing. Workers Builds still runs and posts previews but is not required, since it skips PRs from forks. Never push to `main` and never merge with `--admin`.
 - Branches: `post/<slug>`, `feat/<what>`, `fix/<what>`, `chore/<what>`. PR title is an imperative sentence under 70 characters, no trailing period (`Add <Title> post`). The body follows `.github/pull_request_template.md`. Branches are deleted on merge.
 - Run `pnpm build` before opening a PR; it must pass.
 - Open the PR and stop. The user merges.
